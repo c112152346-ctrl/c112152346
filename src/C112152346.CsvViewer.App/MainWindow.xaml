@@ -5,8 +5,16 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:C112152346.CsvViewer.App"
         xmlns:controls="clr-namespace:C112152346.CsvViewer.App.Controls"
+        xmlns:converters="clr-namespace:C112152346.CsvViewer.App.Converters"
         mc:Ignorable="d"
-        Title="抽籤人數資料檢視器" Height="650" Width="1000">
+        Title="抽籤人數資料檢視器"
+        Height="700" Width="1100"
+        MinHeight="560" MinWidth="900"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <converters:NullToAllConverter x:Key="NullToAllConverter"/>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+    </Window.Resources>
     <Grid Margin="16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -14,20 +22,36 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
-            <TextBlock Text="年份：" VerticalAlignment="Center" Margin="0,0,6,0"/>
-            <ComboBox Width="100" ItemsSource="{Binding Years}"
-                      SelectedItem="{Binding SelectedYear}"/>
-            <TextBlock Text="地區：" VerticalAlignment="Center" Margin="16,0,6,0"/>
-            <ComboBox Width="120" ItemsSource="{Binding Districts}"
-                      SelectedItem="{Binding SelectedDistrict}"/>
-            <TextBlock Text="兵種／類別：" VerticalAlignment="Center" Margin="16,0,6,0"/>
-            <ComboBox Width="150" ItemsSource="{Binding CategoryOptions}"
-                      SelectedItem="{Binding SelectedCategory}"
-                      DisplayMemberPath="Name"/>
-            <Button Content="重新載入" Command="{Binding RefreshCommand}"
-                    Margin="16,0,0,0" Padding="16,4"/>
-        </StackPanel>
+        <Border Grid.Row="0" BorderBrush="#D5D5D5" BorderThickness="1"
+                Background="#FAFAFA" CornerRadius="4"
+                Padding="12" Margin="0,0,0,12">
+            <WrapPanel Orientation="Horizontal">
+                <TextBlock Text="年份：" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <ComboBox Width="100" ItemsSource="{Binding Years}"
+                          SelectedItem="{Binding SelectedYear}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Converter={StaticResource NullToAllConverter}}"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock Text="地區：" VerticalAlignment="Center" Margin="16,0,6,0"/>
+                <ComboBox Width="120" ItemsSource="{Binding Districts}"
+                          SelectedItem="{Binding SelectedDistrict}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Converter={StaticResource NullToAllConverter}}"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock Text="兵種／類別：" VerticalAlignment="Center" Margin="16,0,6,0"/>
+                <ComboBox Width="150" ItemsSource="{Binding CategoryOptions}"
+                          SelectedItem="{Binding SelectedCategory}"
+                          DisplayMemberPath="Name"/>
+                <Button Content="重新載入" Command="{Binding RefreshCommand}"
+                        Margin="16,0,0,0" Padding="16,4"/>
+            </WrapPanel>
+        </Border>
 
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
@@ -53,20 +77,41 @@
                 </Grid>
             </Border>
 
-            <DataGrid Grid.Column="1" ItemsSource="{Binding Rows}"
-                      AutoGenerateColumns="False" CanUserAddRows="False"
-                      IsReadOnly="True" AlternatingRowBackground="#FFF5F5F5">
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="年份" Binding="{Binding Year}" Width="80"/>
-                    <DataGridTextColumn Header="月份" Binding="{Binding Month}" Width="80"/>
-                    <DataGridTextColumn Header="地區" Binding="{Binding District}" Width="*"/>
-                    <DataGridTextColumn Header="類別" Binding="{Binding CategoryName}" Width="140"/>
-                    <DataGridTextColumn Header="人數" Binding="{Binding Count}" Width="100"/>
-                </DataGrid.Columns>
-            </DataGrid>
+            <Grid Grid.Column="1">
+                <DataGrid ItemsSource="{Binding Rows}"
+                          AutoGenerateColumns="False" CanUserAddRows="False"
+                          IsReadOnly="True" AlternatingRowBackground="#FFF5F5F5">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="年份" Binding="{Binding Year}" Width="80"/>
+                        <DataGridTextColumn Header="月份" Binding="{Binding Month}" Width="80"/>
+                        <DataGridTextColumn Header="地區" Binding="{Binding District}" Width="*"/>
+                        <DataGridTextColumn Header="類別" Binding="{Binding CategoryName}" Width="140"/>
+                        <DataGridTextColumn Header="人數" Binding="{Binding Count}" Width="100"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+                <TextBlock Text="沒有符合條件的資料。"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Foreground="#666666"
+                           FontSize="16"
+                           Visibility="{Binding IsEmpty,
+                               Converter={StaticResource BooleanToVisibilityConverter}}"/>
+            </Grid>
         </Grid>
 
         <TextBlock Grid.Row="2" Text="{Binding StatusMessage}"
-                   Margin="0,10,0,0"/>
+                   Margin="0,10,0,0">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Foreground" Value="#333333"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding StatusIsError}" Value="True">
+                            <Setter Property="Foreground" Value="#B00020"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
     </Grid>
 </Window>

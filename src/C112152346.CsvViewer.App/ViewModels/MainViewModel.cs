@@ -21,6 +21,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private string _statusMessage = "尚未載入資料。";
     private IReadOnlyDictionary<string, int>? _mapValues;
     private string _mapStatusText = "尚未載入地圖資料。";
+    private bool _isEmpty;
+    private bool _statusIsError;
 
     public MainViewModel(string csvPath)
     {
@@ -44,6 +46,18 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         get => _mapStatusText;
         private set => SetProperty(ref _mapStatusText, value);
+    }
+
+    public bool IsEmpty
+    {
+        get => _isEmpty;
+        private set => SetProperty(ref _isEmpty, value);
+    }
+
+    public bool StatusIsError
+    {
+        get => _statusIsError;
+        private set => SetProperty(ref _statusIsError, value);
     }
 
     public IReadOnlyList<int?> Years { get; } =
@@ -111,6 +125,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     private void LoadData()
     {
+        StatusIsError = false;
+        StatusMessage = "正在載入資料...";
+
         try
         {
             _records = _csvDataService.Load(_csvPath);
@@ -119,20 +136,31 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
         catch (FileNotFoundException exception)
         {
-            StatusMessage = exception.Message;
+            SetLoadError(exception.Message);
         }
         catch (IOException exception)
         {
-            StatusMessage = $"讀取 CSV 失敗：{exception.Message}";
+            SetLoadError($"讀取 CSV 失敗：{exception.Message}");
         }
         catch (UnauthorizedAccessException exception)
         {
-            StatusMessage = $"沒有權限讀取 CSV：{exception.Message}";
+            SetLoadError($"沒有權限讀取 CSV：{exception.Message}");
         }
         catch (InvalidDataException exception)
         {
-            StatusMessage = $"CSV 格式錯誤：{exception.Message}";
+            SetLoadError($"CSV 格式錯誤：{exception.Message}");
         }
+    }
+
+    private void SetLoadError(string message)
+    {
+        _records = [];
+        Rows.Clear();
+        MapValues = new Dictionary<string, int>();
+        MapStatusText = "台北市：無資料";
+        IsEmpty = true;
+        StatusIsError = true;
+        StatusMessage = message;
     }
 
     private void ApplyFilters()
@@ -157,7 +185,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
             filtered,
             SelectedCategory.Category);
         MapValues = mapValues;
-        MapStatusText = $"台北市：{mapValues[MapAggregationService.TaipeiCityName]:N0} 人";
+        IsEmpty = Rows.Count == 0;
+        MapStatusText = IsEmpty
+            ? "台北市：無符合資料"
+            : $"台北市：{mapValues[MapAggregationService.TaipeiCityName]:N0} 人";
+        StatusIsError = false;
         StatusMessage = $"顯示 {Rows.Count} 筆資料。";
     }
 

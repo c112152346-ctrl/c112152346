@@ -47,4 +47,14 @@ public sealed class FilterAndAggregationTests
 
         Assert.Equal(18, result[MapAggregationService.TaipeiCityName]);
     }
+
+    [Fact]
+    public void MapAggregationReturnsNoValueWhenFilteredRecordsAreEmpty()
+    {
+        var result = new MapAggregationService().Aggregate(
+            [],
+            CountCategory.Army);
+
+        Assert.Empty(result);
+    }
 }

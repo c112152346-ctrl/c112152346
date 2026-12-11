@@ -12,9 +12,15 @@ public sealed class MapAggregationService
     {
         ArgumentNullException.ThrowIfNull(records);
 
+        var recordList = records.ToList();
+        if (recordList.Count == 0)
+        {
+            return new Dictionary<string, int>();
+        }
+
         return new Dictionary<string, int>
         {
-            [TaipeiCityName] = records.Sum(record => record.GetCount(category))
+            [TaipeiCityName] = recordList.Sum(record => record.GetCount(category))
         };
     }
 }
