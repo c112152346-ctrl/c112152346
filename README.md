@@ -11,7 +11,7 @@
 - [x] 實作 UTF-8 CSV 讀取與驗證
 - [x] 實作年份、地區、兵種篩選
 - [x] 實作月份年度加總
-- [ ] 加入全台地圖
+- [x] 加入全台地圖
 - [ ] 補充地圖操作與最終測試
 
 ## 專案架構
@@ -19,6 +19,10 @@
 - `src/C112152346.CsvViewer.Core`：CSV 讀取、篩選與加總核心邏輯
 - `src/C112152346.CsvViewer.App`：WPF 使用者介面
 - `tests/C112152346.CsvViewer.Core.Tests`：核心邏輯測試
+
+地圖縣市邊界資料來自
+[g0v/twgeojson](https://github.com/g0v/twgeojson)，目前只將臺北市資料連到地圖；
+其他縣市顯示「無資料」。
 
 ## 開發與執行
 

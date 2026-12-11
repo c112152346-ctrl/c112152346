@@ -1,0 +1,13 @@
+<UserControl x:Class="C112152346.CsvViewer.App.Controls.TaiwanMapControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Canvas x:Name="MapCanvas" ClipToBounds="True"/>
+        <TextBlock x:Name="ErrorText"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   Foreground="#B00020"
+                   TextWrapping="Wrap"
+                   Visibility="Collapsed"/>
+    </Grid>
+</UserControl>

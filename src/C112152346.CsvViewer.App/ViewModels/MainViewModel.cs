@@ -19,6 +19,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private string? _selectedDistrict;
     private CategoryOption _selectedCategory;
     private string _statusMessage = "尚未載入資料。";
+    private IReadOnlyDictionary<string, int>? _mapValues;
+    private string _mapStatusText = "尚未載入地圖資料。";
 
     public MainViewModel(string csvPath)
     {
@@ -31,6 +33,18 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public ObservableCollection<CsvDisplayRow> Rows { get; } = [];
+
+    public IReadOnlyDictionary<string, int>? MapValues
+    {
+        get => _mapValues;
+        private set => SetProperty(ref _mapValues, value);
+    }
+
+    public string MapStatusText
+    {
+        get => _mapStatusText;
+        private set => SetProperty(ref _mapStatusText, value);
+    }
 
     public IReadOnlyList<int?> Years { get; } =
         [null, 113, 114, 115];
@@ -139,6 +153,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
                 record.GetCount(SelectedCategory.Category)));
         }
 
+        var mapValues = new MapAggregationService().Aggregate(
+            filtered,
+            SelectedCategory.Category);
+        MapValues = mapValues;
+        MapStatusText = $"台北市：{mapValues[MapAggregationService.TaipeiCityName]:N0} 人";
         StatusMessage = $"顯示 {Rows.Count} 筆資料。";
     }
 

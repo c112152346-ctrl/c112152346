@@ -8,6 +8,9 @@
     <Content Include="..\..\臺北市抽籤人數統計表.csv"
              Link="Data\臺北市抽籤人數統計表.csv"
              CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Resources\twCounty2010.geo.json"
+             Link="Resources\twCounty2010.geo.json"
+             CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <PropertyGroup>

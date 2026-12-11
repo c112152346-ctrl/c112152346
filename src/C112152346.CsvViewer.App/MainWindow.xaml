@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:C112152346.CsvViewer.App"
+        xmlns:controls="clr-namespace:C112152346.CsvViewer.App.Controls"
         mc:Ignorable="d"
         Title="抽籤人數資料檢視器" Height="650" Width="1000">
     <Grid Margin="16">
@@ -28,17 +29,42 @@
                     Margin="16,0,0,0" Padding="16,4"/>
         </StackPanel>
 
-        <DataGrid Grid.Row="1" ItemsSource="{Binding Rows}"
-                  AutoGenerateColumns="False" CanUserAddRows="False"
-                  IsReadOnly="True" AlternatingRowBackground="#FFF5F5F5">
-            <DataGrid.Columns>
-                <DataGridTextColumn Header="年份" Binding="{Binding Year}" Width="80"/>
-                <DataGridTextColumn Header="月份" Binding="{Binding Month}" Width="80"/>
-                <DataGridTextColumn Header="地區" Binding="{Binding District}" Width="*"/>
-                <DataGridTextColumn Header="類別" Binding="{Binding CategoryName}" Width="140"/>
-                <DataGridTextColumn Header="人數" Binding="{Binding Count}" Width="100"/>
-            </DataGrid.Columns>
-        </DataGrid>
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*"/>
+                <ColumnDefinition Width="3*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" BorderBrush="#CCCCCC" BorderThickness="1"
+                    Margin="0,0,12,0" Padding="8">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="全台地圖"
+                               FontSize="16" FontWeight="SemiBold"/>
+                    <controls:TaiwanMapControl Grid.Row="1"
+                                                CountyValues="{Binding MapValues}"
+                                                Margin="0,8"/>
+                    <TextBlock Grid.Row="2" Text="{Binding MapStatusText}"
+                               HorizontalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+            <DataGrid Grid.Column="1" ItemsSource="{Binding Rows}"
+                      AutoGenerateColumns="False" CanUserAddRows="False"
+                      IsReadOnly="True" AlternatingRowBackground="#FFF5F5F5">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="年份" Binding="{Binding Year}" Width="80"/>
+                    <DataGridTextColumn Header="月份" Binding="{Binding Month}" Width="80"/>
+                    <DataGridTextColumn Header="地區" Binding="{Binding District}" Width="*"/>
+                    <DataGridTextColumn Header="類別" Binding="{Binding CategoryName}" Width="140"/>
+                    <DataGridTextColumn Header="人數" Binding="{Binding Count}" Width="100"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
 
         <TextBlock Grid.Row="2" Text="{Binding StatusMessage}"
                    Margin="0,10,0,0"/>
