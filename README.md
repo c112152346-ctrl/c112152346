@@ -1,72 +1,85 @@
-# 期末作業專案
+# 抽籤人數資料檢視器
 
-本倉庫用於開發與提交期末作業。專案目前正在開發 C# CSV 檢視器。
+這是一個使用 C# 與 WPF 開發的桌面應用程式，用來檢視與分析臺北市抽籤人數統計資料。程式可以依年份、地區及兵種／代抽類別篩選資料，並透過全台地圖呈現臺北市的篩選結果。
 
-## 專案狀態
+## 專案功能
 
-- [x] 建立 GitHub 倉庫
-- [x] 新增專案 README
-- [x] 確認專案類型與技術棧
-- [x] 建立 .NET 8 WPF Solution
-- [x] 實作 UTF-8 CSV 讀取與驗證
-- [x] 實作年份、地區、兵種篩選
-- [x] 實作月份年度加總
-- [x] 加入全台地圖
-- [x] 補充地圖操作與最終測試
+- 讀取 UTF-8 編碼的 CSV 統計資料
+- 驗證 CSV 欄位、月份及數字格式
+- 依年份篩選：113、114、115 年
+- 依臺北市行政區篩選
+- 依陸軍、海軍艦艇兵、海軍陸戰隊、空軍、替代役、家屬代抽及法定代抽篩選
+- 將同一年、同一地區的月資料加總
+- 在表格中顯示篩選後的明細資料
+- 在全台地圖上顯示臺北市篩選結果
+- 其他縣市顯示灰色及「無資料」
+- 無符合資料或檔案讀取失敗時顯示明確提示
 
-## 專案架構
+## 使用技術
 
-- `src/C112152346.CsvViewer.Core`：CSV 讀取、篩選與加總核心邏輯
-- `src/C112152346.CsvViewer.App`：WPF 使用者介面
-- `tests/C112152346.CsvViewer.Core.Tests`：核心邏輯測試
+- .NET 8
+- WPF
+- MVVM 架構
+- C# 12
+- xUnit
+- GeoJSON
 
-地圖縣市邊界資料來自
-[g0v/twgeojson](https://github.com/g0v/twgeojson)，目前只將臺北市資料連到地圖；
-其他縣市顯示「無資料」。
+## 資料說明
 
-## 開發與執行
+目前使用的 `臺北市抽籤人數統計表.csv` 包含 113 至 115 年、臺北市 12 個行政區的月資料，共 420 筆。每筆資料包含：
 
-需要 .NET 8 SDK。
+- 年、月、區別
+- 陸軍人數
+- 海軍艦艇兵人數
+- 海軍陸戰隊人數
+- 空軍人數
+- 替代役人數
+- 家屬代抽人數
+- 法定代抽人數
+
+目前 CSV 只包含臺北市資料，因此地圖只會將臺北市連結到篩選結果；其他縣市仍為無資料狀態。
+
+## 專案結構
+
+```text
+.
+├── src/
+│   ├── C112152346.CsvViewer.Core/
+│   │   ├── Models/          # CSV、篩選與加總資料模型
+│   │   └── Services/        # CSV 讀取、篩選、加總與地圖資料處理
+│   └── C112152346.CsvViewer.App/
+│       ├── Controls/        # 全台地圖控制項
+│       ├── Converters/      # WPF 資料轉換器
+│       ├── Models/          # 介面顯示模型
+│       ├── Resources/       # 臺灣縣市 GeoJSON
+│       ├── Services/        # GeoJSON 解析
+│       └── ViewModels/      # WPF MVVM ViewModel
+├── tests/
+│   └── C112152346.CsvViewer.Core.Tests/
+├── 臺北市抽籤人數統計表.csv
+└── C112152346.CsvViewer.sln
+```
+
+## 執行方式
+
+需要安裝 .NET 8 SDK。
 
 ```bash
+git clone https://github.com/c112152346-ctrl/c112152346.git
+cd c112152346
 dotnet restore C112152346.CsvViewer.sln
 dotnet build C112152346.CsvViewer.sln
-dotnet test C112152346.CsvViewer.sln
 dotnet run --project src/C112152346.CsvViewer.App
 ```
 
-目前程式會讀取 `臺北市抽籤人數統計表.csv`，可依年份、地區及兵種／代抽類別篩選，並顯示符合條件的明細資料。
-介面會在無符合資料或 CSV／地圖讀取失敗時顯示明確提示。
+## 測試
 
-## 開發方式
+```bash
+dotnet test C112152346.CsvViewer.sln
+```
 
-1. 複製此倉庫：
+目前核心邏輯測試涵蓋 UTF-8 CSV 讀取、錯誤月份驗證、年份與地區篩選、月份加總，以及空篩選結果的地圖處理。
 
-   ```bash
-   git clone https://github.com/c112152346-ctrl/c112152346.git
-   cd c112152346
-   ```
+## 地圖資料來源
 
-2. 建立功能分支：
-
-   ```bash
-   git switch -c feature/功能名稱
-   ```
-
-3. 完成修改後提交：
-
-   ```bash
-   git add .
-   git commit -m "新增功能"
-   git push -u origin feature/功能名稱
-   ```
-
-## 後續說明
-
-專案程式碼加入後，請在此 README 補充：
-
-- 專案目的與主要功能
-- 使用的程式語言、框架與工具
-- 安裝、設定、執行與測試指令
-- 專案目錄結構與重要模組說明
-- 作者與授權資訊
+縣市邊界資料使用 [g0v/twgeojson](https://github.com/g0v/twgeojson) 的臺灣縣市 GeoJSON。程式會自行解析縣市邊界並繪製於 WPF 畫布，不需要地圖 API 金鑰。
