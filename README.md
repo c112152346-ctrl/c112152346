@@ -6,9 +6,32 @@
 
 - [x] 建立 GitHub 倉庫
 - [x] 新增專案 README
-- [ ] 確認專案類型與技術棧
-- [ ] 新增專案程式碼
-- [ ] 補充安裝、執行與測試方式
+- [x] 確認專案類型與技術棧
+- [x] 建立 .NET 8 WPF Solution
+- [x] 實作 UTF-8 CSV 讀取與驗證
+- [x] 實作年份、地區、兵種篩選
+- [x] 實作月份年度加總
+- [ ] 加入全台地圖
+- [ ] 補充地圖操作與最終測試
+
+## 專案架構
+
+- `src/C112152346.CsvViewer.Core`：CSV 讀取、篩選與加總核心邏輯
+- `src/C112152346.CsvViewer.App`：WPF 使用者介面
+- `tests/C112152346.CsvViewer.Core.Tests`：核心邏輯測試
+
+## 開發與執行
+
+需要 .NET 8 SDK。
+
+```bash
+dotnet restore C112152346.CsvViewer.sln
+dotnet build C112152346.CsvViewer.sln
+dotnet test C112152346.CsvViewer.sln
+dotnet run --project src/C112152346.CsvViewer.App
+```
+
+目前程式會讀取 `臺北市抽籤人數統計表.csv`，可依年份、地區及兵種／代抽類別篩選，並顯示符合條件的明細資料。
 
 ## 開發方式
 
@@ -32,13 +55,6 @@
    git commit -m "新增功能"
    git push -u origin feature/功能名稱
    ```
-
-## 專案結構
-
-```text
-.
-└── README.md
-```
 
 ## 後續說明
 
